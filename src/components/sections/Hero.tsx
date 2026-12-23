@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { HeroBouncer } from "@/components/HeroBouncer";
 import { HeroKick } from "@/components/HeroKick";
 import { HeroTitle } from "@/components/HeroTitle";
 import { projects } from "@/data/portfolio";
@@ -44,9 +43,6 @@ export function Hero() {
       />
 
       <div className="relative">
-        {/* endlessly bouncing football behind the hero content */}
-        <HeroBouncer />
-
         <div className="shell relative z-10 pt-24 md:pt-28">
           <div className="grid grid-cols-1 gap-6 pb-14 pt-4 md:pt-8 lg:min-h-[calc(100svh-8rem)] lg:grid-cols-12 lg:items-center lg:gap-8 lg:pb-16">
             {/* type block */}

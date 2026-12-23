@@ -49,7 +49,7 @@ export function Contact() {
             transition={{ duration: 0.75, ease }}
             className="lg:col-span-7"
           >
-            <h2>
+            <h2 data-hop>
               <span className="display block text-[clamp(3.4rem,10.5vw,9.6rem)] text-ink">
                 Let&apos;s build
               </span>
@@ -139,7 +139,9 @@ export function Contact() {
               <span className="grid h-9 w-9 place-items-center border border-ink bg-paper text-ink">
                 <FootballBall className="h-auto w-7" />
               </span>
-              <span className="display text-[17px] text-ink">Sidiq Olasode</span>
+              <span data-hop className="display text-[17px] text-ink">
+                Sidiq Olasode
+              </span>
             </div>
 
             <div className="flex items-center gap-6 font-mono text-[9px] uppercase tracking-[0.2em] text-ink/45">

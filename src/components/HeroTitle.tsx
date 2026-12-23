@@ -7,63 +7,159 @@ const LINE_ONE = "Sidiq".split("");
 const LINE_TWO = "Olasode".split("");
 
 /**
- * Hero name with a small football that hops from letter to letter as the
- * user scrolls down through the hero, and back again on scroll up.
+ * Hero name with a small rugby ball that hops letter by letter across the
+ * text as the user scrolls. The ball is fixed to the viewport and follows
+ * every `[data-hop]` text element on the page, so it carries on from the hero
+ * name through the section headings all the way down to the footer.
  */
 export function HeroTitle() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const ballRef = useRef<HTMLDivElement>(null);
+  const ballInnerRef = useRef<HTMLDivElement>(null);
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
     const ball = ballRef.current;
+    const ballInner = ballInnerRef.current;
     if (!wrap || !ball) return;
+    let squashAnim: Animation | null = null;
+
+    const squash = () => {
+      if (!ballInner || reduce || typeof ballInner.animate !== "function") return;
+      squashAnim?.cancel();
+      squashAnim = ballInner.animate(
+        [
+          { transform: "scale(1, 1)", offset: 0 },
+          { transform: "scale(1.22, 0.78)", offset: 0.28 },
+          { transform: "scale(0.94, 1.08)", offset: 0.6 },
+          { transform: "scale(1.04, 0.97)", offset: 0.82 },
+          { transform: "scale(1, 1)", offset: 1 },
+        ],
+        { duration: 320, easing: "ease-out" }
+      );
+    };
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const letters = letterRefs.current.filter(Boolean) as HTMLSpanElement[];
+    const heroLetters = letterRefs.current.filter(Boolean) as HTMLSpanElement[];
 
-    let points: { x: number; y: number }[] = [];
-    let maxHop = 260;
+    type Point = { x: number; y: number; el: Element | null };
+    let points: Point[] = [];
+    let maxScroll = 1;
     let raf = 0;
     let ticking = false;
     let lastIndex = -1;
+
+    const collectPoints = (): Point[] => {
+      const sx = window.scrollX;
+      const sy = window.scrollY;
+      const out: Point[] = [];
+      const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-hop]"));
+
+      for (const el of targets) {
+        const range = document.createRange();
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode() as Text | null;
+        while (node) {
+          const text = node.textContent ?? "";
+          for (let i = 0; i < text.length; i++) {
+            if (/\s/.test(text[i])) continue;
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const r = range.getBoundingClientRect();
+            if (!r.width && !r.height) continue;
+            out.push({
+              x: r.left + sx + r.width / 2,
+              y: r.top + sy + r.height / 2,
+              el,
+            });
+          }
+          node = walker.nextNode() as Text | null;
+        }
+      }
+
+      // Fallback to the hero letters if nothing is marked in the DOM yet.
+      if (!out.length && heroLetters.length) {
+        for (const el of heroLetters) {
+          const r = el.getBoundingClientRect();
+          out.push({
+            x: r.left + sx + r.width / 2,
+            y: r.top + sy + r.height / 2,
+            el,
+          });
+        }
+      }
+      return out;
+    };
+
+    const wiggle = (el: Element | null) => {
+      if (!el || reduce || typeof (el as HTMLElement).animate !== "function") return;
+      (el as HTMLElement).animate(
+        [
+          { transform: "translateY(0)" },
+          { transform: "translateY(-5px)" },
+          { transform: "translateY(0)" },
+        ],
+        { duration: 180, easing: "ease-out" }
+      );
+    };
 
     const update = () => {
       if (!points.length) return;
       const bw = ball.offsetWidth;
       const bh = ball.offsetHeight;
-      const p = reduce ? 0 : Math.min(Math.max(window.scrollY / maxHop, 0), 1);
+      const sy = window.scrollY;
+      const vh = window.innerHeight;
+      const first = points[0];
+      const last = points[points.length - 1];
+
+      // Follow the text currently crossing the viewport instead of a flat
+      // document fraction, so the ball never drifts off-screen in the gaps.
+      let targetY: number;
+      if (reduce || sy <= 4) {
+        targetY = first.y;
+      } else if (sy >= maxScroll - 4) {
+        targetY = last.y;
+      } else {
+        targetY = Math.min(Math.max(sy + vh * 0.42, first.y), last.y);
+      }
+
+      // Locate the segment containing targetY (points are in document order).
       const segs = points.length - 1;
-      const scaled = p * segs;
-      const i = Math.min(Math.floor(scaled), segs - 1);
-      const t = scaled - i;
+      let i = 0;
+      if (segs > 0) {
+        let lo = 0;
+        let hi = segs;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (points[mid].y <= targetY) lo = mid;
+          else hi = mid - 1;
+        }
+        i = Math.min(lo, segs - 1);
+      }
       const a = points[i];
-      const b = points[i + 1];
+      const b = points[Math.min(i + 1, points.length - 1)];
+      const spanY = b.y - a.y;
+      const t = segs > 0 && spanY > 0 ? Math.min(Math.max((targetY - a.y) / spanY, 0), 1) : 0;
 
       const x = a.x + (b.x - a.x) * t;
       const span = Math.hypot(b.x - a.x, b.y - a.y);
       const arc = Math.min(150, Math.max(26, span * 0.38));
-      const baseY = a.y + (b.y - a.y) * t;
-      const y = baseY - Math.sin(Math.PI * t) * arc;
+      const docY = a.y + spanY * t - Math.sin(Math.PI * t) * arc;
 
-      ball.style.transform = `translate3d(${(x - bw / 2).toFixed(1)}px, ${(y - bh / 2).toFixed(1)}px, 0) rotate(${(p * 900).toFixed(1)}deg)`;
+      // Points are in document coordinates; the ball is fixed to the viewport.
+      const viewX = x - window.scrollX;
+      const viewY = docY - sy;
+
+      ball.style.transform = `translate3d(${(viewX - bw / 2).toFixed(1)}px, ${(
+        viewY - bh / 2
+      ).toFixed(1)}px, 0) rotate(${(sy * 0.35).toFixed(1)}deg)`;
 
       if (i !== lastIndex) {
         if (lastIndex !== -1 && !reduce) {
-          for (const idx of [i, i + 1]) {
-            const el = letters[idx];
-            if (el && typeof el.animate === "function") {
-              el.animate(
-                [
-                  { transform: "translateY(0)" },
-                  { transform: "translateY(-6px)" },
-                  { transform: "translateY(0)" },
-                ],
-                { duration: 190, easing: "ease-out" }
-              );
-            }
-          }
+          squash();
+          wiggle(a.el);
+          if (b.el !== a.el) wiggle(b.el);
         }
         lastIndex = i;
       }
@@ -72,16 +168,9 @@ export function HeroTitle() {
     };
 
     const measure = () => {
-      const wr = wrap.getBoundingClientRect();
-      const bh = ball.offsetHeight;
-      points = letters.map((el) => {
-        const r = el.getBoundingClientRect();
-        return {
-          x: r.left - wr.left + r.width / 2,
-          y: r.top - wr.top - 5 - bh / 2,
-        };
-      });
-      maxHop = Math.max(wrap.offsetHeight * 0.95, 100);
+      points = collectPoints();
+      const doc = document.documentElement;
+      maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
       update();
     };
 
@@ -108,6 +197,7 @@ export function HeroTitle() {
     }
 
     return () => {
+      squashAnim?.cancel();
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
@@ -119,35 +209,40 @@ export function HeroTitle() {
   };
 
   return (
-    <div ref={wrapRef} className="relative">
-      <h1 className="display select-none text-[clamp(4.7rem,13.5vw,12.5rem)] leading-[0.82] tracking-[-0.005em] text-ink">
-        <span className="sr-only">Sidiq Olasode</span>
-        <span aria-hidden="true" className="block whitespace-nowrap">
-          {LINE_ONE.map((ch, i) => (
-            <span key={`a-${i}`} ref={setLetterRef(i)} className="inline-block">
-              {ch}
-            </span>
-          ))}
-        </span>
-        <span
-          aria-hidden="true"
-          className="mt-1 inline-block whitespace-nowrap bg-flag-red px-3 pb-1 pt-0.5 text-cream md:px-5"
-        >
-          {LINE_TWO.map((ch, i) => (
-            <span key={`b-${i}`} ref={setLetterRef(LINE_ONE.length + i)} className="inline-block">
-              {ch}
-            </span>
-          ))}
-        </span>
-      </h1>
+    <>
+      <div ref={wrapRef} className="relative">
+        <h1 className="display select-none text-[clamp(4.7rem,13.5vw,12.5rem)] leading-[0.82] tracking-[-0.005em] text-ink">
+          <span className="sr-only">Sidiq Olasode</span>
+          <span aria-hidden="true" data-hop className="block whitespace-nowrap">
+            {LINE_ONE.map((ch, i) => (
+              <span key={`a-${i}`} ref={setLetterRef(i)} className="inline-block">
+                {ch}
+              </span>
+            ))}
+          </span>
+          <span
+            aria-hidden="true"
+            data-hop
+            className="mt-1 inline-block whitespace-nowrap bg-flag-red px-3 pb-1 pt-0.5 text-cream md:px-5"
+          >
+            {LINE_TWO.map((ch, i) => (
+              <span key={`b-${i}`} ref={setLetterRef(LINE_ONE.length + i)} className="inline-block">
+                {ch}
+              </span>
+            ))}
+          </span>
+        </h1>
+      </div>
 
       <div
         ref={ballRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 z-20 w-9 opacity-0 md:w-12"
+        className="pointer-events-none fixed left-0 top-0 z-[45] w-9 opacity-0 md:w-12"
       >
-        <FootballBall className="h-auto w-full drop-shadow-[0_3px_0_rgba(0,0,0,0.22)]" />
+        <div ref={ballInnerRef} className="origin-center will-change-transform">
+          <FootballBall className="h-auto w-full drop-shadow-[0_3px_0_rgba(0,0,0,0.22)]" />
+        </div>
       </div>
-    </div>
+    </>
   );
 }
