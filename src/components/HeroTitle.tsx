@@ -6,11 +6,14 @@ import { FootballBall } from "@/components/FootballBall";
 const LINE_ONE = "Sidiq".split("");
 const LINE_TWO = "Olasode".split("");
 
+type Point = { x: number; y: number; el: Element | null; key: number };
+
 /**
  * Hero name with a small rugby ball that hops letter by letter across the
- * text as the user scrolls. The ball is fixed to the viewport and follows
- * every `[data-hop]` text element on the page, so it carries on from the hero
- * name through the section headings all the way down to the footer.
+ * text as the user scrolls. Every `[data-hop]` text element on the page is
+ * turned into a sequence of letter waypoints, each pinned to a scroll
+ * position, so the ball walks through the hero name, the section headings
+ * and finally the footer name.
  */
 export function HeroTitle() {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -23,7 +26,102 @@ export function HeroTitle() {
     const ball = ballRef.current;
     const ballInner = ballInnerRef.current;
     if (!wrap || !ball) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const heroLetters = letterRefs.current.filter(Boolean) as HTMLSpanElement[];
     let squashAnim: Animation | null = null;
+
+    type Group = { el: HTMLElement | null; points: { x: number; y: number }[] };
+    let points: Point[] = [];
+    let maxScroll = 1;
+    let raf = 0;
+    let ticking = false;
+    let lastKey = -1;
+
+    const collectGroups = (): Group[] => {
+      const sx = window.scrollX;
+      const sy = window.scrollY;
+      const groups: Group[] = [];
+      const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-hop]"));
+
+      for (const el of targets) {
+        const range = document.createRange();
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const pts: { x: number; y: number }[] = [];
+        let node = walker.nextNode() as Text | null;
+        while (node) {
+          const text = node.textContent ?? "";
+          for (let i = 0; i < text.length; i++) {
+            if (/\s/.test(text[i])) continue;
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const r = range.getBoundingClientRect();
+            if (!r.width && !r.height) continue;
+            pts.push({
+              x: r.left + sx + r.width / 2,
+              y: r.top + sy + r.height / 2,
+            });
+          }
+          node = walker.nextNode() as Text | null;
+        }
+        if (pts.length) groups.push({ el, points: pts });
+      }
+
+      // Fallback to the hero letters if nothing is marked in the DOM yet.
+      if (!groups.length && heroLetters.length) {
+        const pts = heroLetters.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.left + sx + r.width / 2, y: r.top + sy + r.height / 2 };
+        });
+        groups.push({ el: null, points: pts });
+      }
+      return groups;
+    };
+
+    const buildPoints = () => {
+      const groups = collectGroups();
+      const vh = window.innerHeight;
+      const doc = document.documentElement;
+      maxScroll = Math.max(doc.scrollHeight - vh, 1);
+
+      const out: Point[] = [];
+      let cursor = 0;
+
+      groups.forEach((g, gi) => {
+        const n = g.points.length;
+        const midY = g.points.reduce((sum, p) => sum + p.y, 0) / n;
+        const anchor = midY - vh * 0.5;
+        const span = Math.max(vh * 0.4, 280);
+        const start = gi === 0 ? 0 : Math.max(cursor, anchor - span / 2);
+        const end = Math.max(start + 120, anchor + span / 2);
+
+        for (let j = 0; j < n; j++) {
+          const k = n > 1 ? j / (n - 1) : 0;
+          out.push({
+            x: g.points[j].x,
+            y: g.points[j].y,
+            el: g.el,
+            key: start + (end - start) * k,
+          });
+        }
+        cursor = end;
+      });
+
+      // Guarantee monotonic keys even if groups were extremely close.
+      for (let i = 1; i < out.length; i++) {
+        if (out[i].key < out[i - 1].key) out[i].key = out[i - 1].key;
+      }
+
+      // The last heading sits near the footer, so its computed range can run
+      // past the maximum scroll. Scale every key down proportionally instead
+      // of clamping individual groups (which would squash the footer's range).
+      const lastKey = out.length ? out[out.length - 1].key : 0;
+      if (lastKey > maxScroll && lastKey > 0) {
+        const factor = maxScroll / lastKey;
+        for (const p of out) p.key *= factor;
+      }
+      points = out;
+    };
 
     const squash = () => {
       if (!ballInner || reduce || typeof ballInner.animate !== "function") return;
@@ -38,58 +136,6 @@ export function HeroTitle() {
         ],
         { duration: 320, easing: "ease-out" }
       );
-    };
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const heroLetters = letterRefs.current.filter(Boolean) as HTMLSpanElement[];
-
-    type Point = { x: number; y: number; el: Element | null };
-    let points: Point[] = [];
-    let maxScroll = 1;
-    let raf = 0;
-    let ticking = false;
-    let lastIndex = -1;
-
-    const collectPoints = (): Point[] => {
-      const sx = window.scrollX;
-      const sy = window.scrollY;
-      const out: Point[] = [];
-      const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-hop]"));
-
-      for (const el of targets) {
-        const range = document.createRange();
-        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-        let node = walker.nextNode() as Text | null;
-        while (node) {
-          const text = node.textContent ?? "";
-          for (let i = 0; i < text.length; i++) {
-            if (/\s/.test(text[i])) continue;
-            range.setStart(node, i);
-            range.setEnd(node, i + 1);
-            const r = range.getBoundingClientRect();
-            if (!r.width && !r.height) continue;
-            out.push({
-              x: r.left + sx + r.width / 2,
-              y: r.top + sy + r.height / 2,
-              el,
-            });
-          }
-          node = walker.nextNode() as Text | null;
-        }
-      }
-
-      // Fallback to the hero letters if nothing is marked in the DOM yet.
-      if (!out.length && heroLetters.length) {
-        for (const el of heroLetters) {
-          const r = el.getBoundingClientRect();
-          out.push({
-            x: r.left + sx + r.width / 2,
-            y: r.top + sy + r.height / 2,
-            el,
-          });
-        }
-      }
-      return out;
     };
 
     const wiggle = (el: Element | null) => {
@@ -109,22 +155,8 @@ export function HeroTitle() {
       const bw = ball.offsetWidth;
       const bh = ball.offsetHeight;
       const sy = window.scrollY;
-      const vh = window.innerHeight;
-      const first = points[0];
-      const last = points[points.length - 1];
+      const target = reduce ? points[0].key : sy;
 
-      // Follow the text currently crossing the viewport instead of a flat
-      // document fraction, so the ball never drifts off-screen in the gaps.
-      let targetY: number;
-      if (reduce || sy <= 4) {
-        targetY = first.y;
-      } else if (sy >= maxScroll - 4) {
-        targetY = last.y;
-      } else {
-        targetY = Math.min(Math.max(sy + vh * 0.42, first.y), last.y);
-      }
-
-      // Locate the segment containing targetY (points are in document order).
       const segs = points.length - 1;
       let i = 0;
       if (segs > 0) {
@@ -132,20 +164,20 @@ export function HeroTitle() {
         let hi = segs;
         while (lo < hi) {
           const mid = (lo + hi + 1) >> 1;
-          if (points[mid].y <= targetY) lo = mid;
+          if (points[mid].key <= target) lo = mid;
           else hi = mid - 1;
         }
         i = Math.min(lo, segs - 1);
       }
       const a = points[i];
       const b = points[Math.min(i + 1, points.length - 1)];
-      const spanY = b.y - a.y;
-      const t = segs > 0 && spanY > 0 ? Math.min(Math.max((targetY - a.y) / spanY, 0), 1) : 0;
+      const spanK = b.key - a.key;
+      const t = spanK > 0 ? Math.min(Math.max((target - a.key) / spanK, 0), 1) : 0;
 
       const x = a.x + (b.x - a.x) * t;
       const span = Math.hypot(b.x - a.x, b.y - a.y);
-      const arc = Math.min(150, Math.max(26, span * 0.38));
-      const docY = a.y + spanY * t - Math.sin(Math.PI * t) * arc;
+      const arc = Math.min(110, Math.max(18, span * 0.32));
+      const docY = a.y + (b.y - a.y) * t - Math.sin(Math.PI * t) * arc;
 
       // Points are in document coordinates; the ball is fixed to the viewport.
       const viewX = x - window.scrollX;
@@ -155,22 +187,21 @@ export function HeroTitle() {
         viewY - bh / 2
       ).toFixed(1)}px, 0) rotate(${(sy * 0.35).toFixed(1)}deg)`;
 
-      if (i !== lastIndex) {
-        if (lastIndex !== -1 && !reduce) {
+      if (i !== lastKey) {
+        if (lastKey !== -1 && !reduce) {
           squash();
           wiggle(a.el);
           if (b.el !== a.el) wiggle(b.el);
         }
-        lastIndex = i;
+        lastKey = i;
       }
 
       ball.style.opacity = "1";
     };
 
     const measure = () => {
-      points = collectPoints();
-      const doc = document.documentElement;
-      maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
+      buildPoints();
+      lastKey = -1;
       update();
     };
 
