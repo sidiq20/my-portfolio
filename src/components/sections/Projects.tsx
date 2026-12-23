@@ -1,122 +1,177 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, useSpring } from "framer-motion";
-import { projects } from "@/data/portfolio";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ProjectExhibit } from "@/components/ProjectExhibit";
+import { personal, projects } from "@/data/portfolio";
+
+const ease = [0.22, 1, 0.36, 1] as const;
 
 export function Projects() {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [mousePos, setMousePos] = useState({ x: -1000, y: -1000 });
+  const [selected, setSelected] = useState(0);
+  const project = projects[selected];
 
-  const springConfig = { damping: 25, stiffness: 120 };
-  const cursorX = useSpring(-1000, springConfig);
-  const cursorY = useSpring(-1000, springConfig);
-
-  useEffect(() => {
-    cursorX.set(mousePos.x);
-    cursorY.set(mousePos.y);
-  }, [mousePos.x, mousePos.y, cursorX, cursorY]);
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    setMousePos({ x: e.clientX, y: e.clientY });
-  };
+  const mailto = `mailto:${personal.email}?subject=${encodeURIComponent(
+    `Walkthrough request — ${project.title}`
+  )}&body=${encodeURIComponent(
+    `Hi Sidiq,\n\nI'd love a walkthrough of ${project.title}. Are you free for a quick call?\n\n`
+  )}`;
 
   return (
-    <section id="work" className="px-6 md:px-12 py-32" onMouseMove={handleMouseMove}>
-      <div className="max-w-7xl mx-auto relative">
-        <motion.p
-          className="section-label mb-20"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-        >
-          02 — Selected Work
-        </motion.p>
-
-        <div>
-          {projects.map((project, i) => (
-            <motion.div
-              key={project.title}
-              className="project-card block sticky bg-black"
-              style={{ top: `calc(15vh + ${i * 30}px)`, zIndex: i + 1 }}
-              data-cursor="expand"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.6, delay: i * 0.08 }}
-              onMouseEnter={() => setHoveredIndex(i)}
-              onMouseLeave={() => setHoveredIndex(null)}
-            >
-              <div className="flex flex-col md:flex-row md:items-start gap-6 md:gap-12 pointer-events-none">
-                {/* Number */}
-                <div className="flex-shrink-0">
-                  <span className="project-number">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                </div>
-
-                {/* Content */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 sm:gap-8 mb-4">
-                    <h3 className="project-title">{project.title}</h3>
-                    <span className="project-category flex-shrink-0">
-                      {project.category} · {project.year}
-                    </span>
-                  </div>
-
-                  <p className="project-description mb-6">
-                    {project.description}
-                  </p>
-
-                  <div className="project-tech flex flex-wrap gap-2">
-                    {project.tech.map((t) => (
-                      <span key={t}>{t}</span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Arrow */}
-                <div className="hidden md:flex flex-shrink-0 items-center self-center">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1"
-                    className="opacity-30 -rotate-45"
-                  >
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
-                </div>
-              </div>
-            </motion.div>
-          ))}
+    <section id="work" data-nav="dark" className="surface-dark relative overflow-hidden py-24 md:py-32">
+      <div className="shell relative">
+        {/* header */}
+        <div className="flex items-center justify-between border-b border-cream/15 pb-4">
+          <span className="label text-cream/55">02 — Work</span>
+          <span className="label hidden text-cream/35 md:inline">Pick a project to switch the exhibit</span>
         </div>
 
-        {/* Floating Reveal overlay */}
-        <motion.div
-          className="hidden md:flex pointer-events-none fixed top-0 left-0 z-50 w-72 h-96 bg-white text-black items-center justify-center p-8 overflow-hidden"
-          style={{ x: cursorX, y: cursorY, translateX: "-50%", translateY: "-50%", mixBlendMode: "difference" }}
-          animate={{
-            opacity: hoveredIndex !== null ? 1 : 0,
-            scale: hoveredIndex !== null ? 1 : 0.6,
-            rotate: hoveredIndex !== null ? (hoveredIndex % 2 === 0 ? 3 : -3) : 0,
-          }}
-          transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
+        <motion.h2
+          initial={{ opacity: 0, y: 22 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-70px" }}
+          transition={{ duration: 0.75, ease }}
+          className="mt-10"
         >
-          {hoveredIndex !== null && (
-            <div className="flex flex-col items-center justify-center h-full w-full border border-black/10">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-[#666666] mb-8">
-                {projects[hoveredIndex].category}
-              </span>
-              <p className="font-display text-5xl font-bold leading-none tracking-tighter text-center">
-                {projects[hoveredIndex].title}
-              </p>
+          <span className="display block text-[clamp(3rem,8vw,7rem)] text-cream">Selected</span>
+          <span className="serif block text-[clamp(3rem,8vw,7rem)] italic leading-[0.95] text-gold">
+            work.
+          </span>
+        </motion.h2>
+
+        <div className="mt-12 grid grid-cols-1 gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-12">
+          {/* exhibit viewer */}
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-24">
+              <div className="overflow-hidden border border-cream/20 bg-[#081120]">
+                <div className="relative aspect-square overflow-hidden">
+                  <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                    <div className="starfield absolute inset-0 opacity-50" />
+                    <div className="absolute inset-0 grid place-items-center">
+                      <div className="relative h-[78%] w-[78%]">
+                        <div className="absolute inset-0 rounded-full border border-cream/12" />
+                        <div className="absolute inset-[10%] rounded-full border border-dashed border-cream/15" />
+                        <div className="absolute inset-[20%] rounded-full bg-[radial-gradient(circle,rgba(217,164,65,0.16)_0%,transparent_68%)] blur-xl" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <ProjectExhibit
+                    key={project.slug}
+                    slug={project.slug}
+                    accent={project.accent}
+                    label={`${project.title} — animated 2D exhibit`}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between border-t border-cream/12 px-4 py-3">
+                  <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-cream/45">
+                    {String(selected + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+                  </span>
+                  <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-cream/45">
+                    {project.year}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <h3 className="display text-[clamp(2rem,3.6vw,2.9rem)] text-cream">{project.title}</h3>
+                <p className="serif mt-1 text-[18px] italic text-cream/65">{project.tagline}</p>
+              </div>
             </div>
-          )}
-        </motion.div>
+          </div>
+
+          {/* exhibit list */}
+          <div className="lg:col-span-7">
+            <div className="border-b border-cream/15">
+              {projects.map((p, i) => {
+                const active = i === selected;
+                const panelId = `exhibit-panel-${p.slug}`;
+                return (
+                  <div key={p.slug} className="border-t border-cream/15 first:border-t-0">
+                    <button
+                      type="button"
+                      className="exhibit-row group"
+                      data-active={active}
+                      aria-expanded={active}
+                      aria-controls={panelId}
+                      onClick={() => setSelected(i)}
+                      data-cursor="hover"
+                    >
+                      <span className="flex items-baseline gap-4 md:gap-6">
+                        <span className="w-6 shrink-0 font-mono text-[10px] font-bold tracking-[0.2em] text-cream/40">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <span className="exhibit-title display min-w-0 flex-1 text-[clamp(1.9rem,4.2vw,3.3rem)] leading-[0.95]">
+                          {p.title}
+                        </span>
+                        <span className="hidden font-mono text-[9px] uppercase tracking-[0.2em] text-cream/40 md:inline">
+                          {p.category}
+                        </span>
+                        <span className="shrink-0 font-mono text-[10px] tracking-[0.16em] text-cream/50">
+                          {p.year}
+                        </span>
+                        <span
+                          className={`grid h-7 w-7 shrink-0 place-items-center border border-cream/25 font-mono text-[13px] leading-none transition-transform duration-500 ${
+                            active ? "rotate-45 border-gold bg-gold text-ink" : "text-cream/70"
+                          }`}
+                          aria-hidden="true"
+                        >
+                          +
+                        </span>
+                      </span>
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {active && (
+                        <motion.div
+                          id={panelId}
+                          key={panelId}
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.4, ease }}
+                          className="overflow-hidden"
+                        >
+                          <div className="pb-7 md:pl-[3.25rem]">
+                            <p className="max-w-[58ch] font-mono text-[12px] leading-[1.95] text-cream/70">
+                              {p.description}
+                            </p>
+
+                            <p className="mt-4 font-mono text-[9px] uppercase leading-relaxed tracking-[0.16em] text-cream/40">
+                              {p.tech.join(" · ")}
+                            </p>
+
+                            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+                              <a
+                                href={mailto}
+                                className="link-sweep inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold"
+                                data-cursor="hover"
+                              >
+                                Request a walkthrough <span className="arrow-slide">→</span>
+                              </a>
+                              {p.github && p.github !== "#" && (
+                                <a
+                                  href={p.github}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="link-sweep font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cream/70"
+                                  data-cursor="hover"
+                                >
+                                  View code ↗
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

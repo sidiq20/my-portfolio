@@ -1,13 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Space_Mono } from "next/font/google";
+import { Anton, Instrument_Serif, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { CustomCursor } from "@/components/CustomCursor";
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
+const anton = Anton({
+  variable: "--font-anton",
   subsets: ["latin"],
-  weight: ["300", "400", "600", "700"],
+  weight: "400",
+  display: "swap",
+});
+
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -19,7 +27,9 @@ const spaceMono = Space_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#efe5cf",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export const metadata: Metadata = {
@@ -28,11 +38,11 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   title: {
-    default: "Sidiq Olasode — Full Stack Developer & AI Enthusiast",
+    default: "Sidiq Olasode — Full Stack Developer, AI & Web3",
     template: "%s | Sidiq Olasode",
   },
   description:
-    "Portfolio of Sidiq Olasode — Full Stack Developer specializing in Next.js, AI/ML, and Web3. Building digital products at the intersection of code and craft.",
+    "The Americana Signal edition of Sidiq Olasode's portfolio — an interactive trip through full-stack engineering, AI and Web3. Kick off. Spin the work. Ask the archive.",
   keywords: [
     "Sidiq Olasode",
     "Olasode Sidiq",
@@ -50,12 +60,6 @@ export const metadata: Metadata = {
     "ai",
     "ml",
     "blockchain",
-    "full stack developer",
-    "ai developer",
-    "web3 developer",
-    "full stack developer",
-    "ai developer",
-    "web3 developer",
   ],
   authors: [{ name: "Sidiq Olasode" }],
   creator: "Sidiq Olasode",
@@ -64,20 +68,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://sidiqolasode.vercel.app",
     siteName: "Sidiq Olasode",
-    title: "Sidiq Olasode — Full Stack Developer & AI Enthusiast",
+    title: "Sidiq Olasode — Full Stack Developer, AI & Web3",
     description:
-      "Building digital products at the intersection of code and craft. Specializing in React, Next.js, AI/ML, and Web3.",
+      "An interactive Americana Signal portfolio: full-stack, AI and Web3 work you can spin, explore and question.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sidiq Olasode — Full Stack Developer & AI Enthusiast & Web3 Developer",
+    title: "Sidiq Olasode — Full Stack Developer, AI & Web3",
     description:
-      "Building digital products at the intersection of code and craft.",
-    creator: "@sidiq20",
+      "An interactive Americana Signal portfolio: work you can spin, explore and question.",
+    creator: "@tobiscrazy",
   },
   icons: {
-    icon: "/JSX.svg",
-    apple: "/JSX.svg",
+    icon: [
+      { url: "/football.svg", type: "image/svg+xml" },
+      { url: "/football-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
   manifest: "/manifest.webmanifest",
   robots: {
@@ -99,7 +106,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${spaceMono.variable}`}>
+    <html
+      lang="en"
+      className={`${anton.variable} ${instrument.variable} ${spaceMono.variable}`}
+    >
       <body>
         <script
           type="application/ld+json"
@@ -113,11 +123,17 @@ export default function RootLayout({
               sameAs: [
                 "https://github.com/sidiq20",
                 "https://x.com/tobiscrazy",
-                "https://www.linkedin.com/in/olasode-sidiq-290a382a6/"
+                "https://www.linkedin.com/in/olasode-sidiq-290a382a6/",
               ],
             }),
           }}
         />
+        <a
+          href="#work"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:bg-ink focus:px-4 focus:py-3 focus:text-cream"
+        >
+          Skip to work
+        </a>
         <CustomCursor />
         <Navbar />
         <main>{children}</main>

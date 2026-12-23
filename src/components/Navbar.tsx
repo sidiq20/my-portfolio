@@ -1,114 +1,164 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { FootballBall } from "@/components/FootballBall";
+import { personal } from "@/data/portfolio";
 
 const navLinks = [
-  { name: "About", href: "#about" },
-  { name: "Work", href: "#work" },
-  { name: "Stack", href: "#stack" },
-  { name: "Contact", href: "#contact" },
+  { no: "01", name: "About", href: "#about" },
+  { no: "02", name: "Work", href: "#work" },
+  { no: "03", name: "Stack", href: "#stack" },
+  { no: "04", name: "Ask", href: "#ask" },
+  { no: "05", name: "Contact", href: "#contact" },
 ];
 
 export function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [onLight, setOnLight] = useState(false);
 
   useEffect(() => {
-    // Reveal Navbar exactly after the Hero name finishes its slow reveal (around 4600ms)
-    const timer = setTimeout(() => setShow(true), 4600);
-    return () => clearTimeout(timer);
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      setScrolled(window.scrollY > 40);
+      const sections = document.querySelectorAll<HTMLElement>("[data-nav]");
+      let light = false;
+      sections.forEach((sec) => {
+        const r = sec.getBoundingClientRect();
+        if (r.top <= 70 && r.bottom > 70) {
+          light = sec.dataset.nav === "light";
+        }
+      });
+      setOnLight(light);
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
-  // Lock scroll when menu open
   useEffect(() => {
-    document.body.style.overflow = isOpen ? "hidden" : "";
+    document.body.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
-  }, [isOpen]);
+  }, [open]);
 
   return (
     <>
-      <motion.nav
-        initial={{ opacity: 0 }}
-        animate={{ opacity: show ? 1 : 0 }}
-        transition={{ duration: 0.8 }}
-        className="fixed top-0 left-0 right-0 z-50 px-6 md:px-12 py-6 flex justify-between items-center"
-        style={{ mixBlendMode: "difference" }}
+      <motion.header
+        initial={{ y: -24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-x-0 top-0 z-[60] transition-colors duration-300"
+        style={{ color: onLight ? "var(--ink)" : "var(--cream)" }}
       >
-        <a
-          href="#hero"
-          className="font-display text-2xl font-light tracking-tight text-white"
-          data-cursor="expand"
+        <nav
+          className={`shell flex items-center justify-between transition-[padding] duration-500 md:py-6 ${
+            scrolled ? "py-4 md:py-4" : "py-5 md:py-6"
+          }`}
+          aria-label="Primary"
         >
-          S.O.
-        </a>
+          <a
+            href="#hero"
+            className="group flex items-center gap-3"
+            data-cursor="hover"
+            aria-label="Sidiq Olasode — back to top"
+          >
+            <span className="nav-logo grid h-9 w-9 place-items-center">
+              <FootballBall className="h-auto w-7 transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-110" />
+            </span>
+            <span className="display text-[18px] tracking-[0.02em]">Sidiq Olasode</span>
+          </a>
 
-        {/* Desktop */}
-        <div className="hidden md:flex items-center gap-10">
-          {navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              className="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-white hover:opacity-40 transition-opacity duration-300"
-              data-cursor="expand"
-            >
-              {link.name}
-            </a>
-          ))}
-          <button
-            onClick={() => document.documentElement.classList.toggle("theme-light")}
-            className="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-white hover:opacity-40 transition-opacity duration-300"
-            data-cursor="magnetic"
-          >
-            [ Invert ]
-          </button>
-        </div>
-
-        {/* Mobile toggle & theme */}
-        <div className="md:hidden flex items-center gap-6 z-50">
-          <button
-            onClick={() => document.documentElement.classList.toggle("theme-light")}
-            className="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-white hover:opacity-40 transition-opacity"
-          >
-            [ Invert ]
-          </button>
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-white"
-            data-cursor="expand"
-          >
-            {isOpen ? "Close" : "Menu"}
-          </button>
-        </div>
-      </motion.nav>
-
-      {/* Mobile overlay */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            className="fixed inset-0 z-40 bg-black flex flex-col items-center justify-center gap-12"
-          >
-            {navLinks.map((link, i) => (
-              <motion.a
-                key={link.name}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ delay: 0.05 + i * 0.06, duration: 0.5 }}
-                className="font-display text-5xl font-light text-white hover:opacity-40 transition-opacity"
-                data-cursor="expand"
-              >
+          <div className="hidden items-center gap-8 lg:flex">
+            {navLinks.map((link) => (
+              <a key={link.href} href={link.href} className="nav-link" data-cursor="hover">
+                <span className="mr-1.5 opacity-50">{link.no}</span>
                 {link.name}
-              </motion.a>
+              </a>
             ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            data-cursor="hover"
+            className="nav-btn px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.24em] lg:hidden"
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </nav>
+      </motion.header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-menu"
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
+            className="surface-dark fixed inset-0 z-[70] flex flex-col lg:hidden"
+          >
+            <div className="shell relative flex items-center justify-between py-5">
+              <span className="label text-cream/60">Menu</span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="nav-btn px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-cream"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="shell relative flex flex-1 flex-col justify-center gap-1 pb-12">
+              {navLinks.map((link, i) => (
+                <motion.a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.06 + i * 0.05, duration: 0.35 }}
+                  className="group flex items-center justify-between border-b border-cream/15 py-3"
+                >
+                  <span className="display text-[clamp(2.5rem,11vw,4.2rem)] text-cream transition-colors group-hover:text-gold">
+                    {link.name}
+                  </span>
+                  <span className="font-mono text-cream/40 transition-transform duration-300 group-hover:translate-x-1">
+                    ↗
+                  </span>
+                </motion.a>
+              ))}
+
+              <motion.a
+                href={`mailto:${personal.email}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.35 }}
+                className="mt-8 font-mono text-[11px] tracking-[0.12em] text-cream/70 underline-offset-4 hover:underline"
+              >
+                {personal.email}
+              </motion.a>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
