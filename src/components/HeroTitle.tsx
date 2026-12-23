@@ -91,9 +91,12 @@ export function HeroTitle() {
         const n = g.points.length;
         const midY = g.points.reduce((sum, p) => sum + p.y, 0) / n;
         const anchor = midY - vh * 0.5;
-        const span = Math.max(vh * 0.4, 280);
+        // The hero name is the slowest hop: give it up to ~55px of scroll per
+        // letter, capped so the letters are still on screen while it crosses
+        // them. Headings keep a full ~400px range centred where they sit.
+        const span = gi === 0 ? Math.min(n * 55, 650) : Math.max(vh * 0.4, 280);
         const start = gi === 0 ? 0 : Math.max(cursor, anchor - span / 2);
-        const end = Math.max(start + 120, anchor + span / 2);
+        const end = Math.max(start + span, anchor + span / 2);
 
         for (let j = 0; j < n; j++) {
           const k = n > 1 ? j / (n - 1) : 0;
@@ -244,23 +247,21 @@ export function HeroTitle() {
       <div ref={wrapRef} className="relative">
         <h1 className="display select-none text-[clamp(4.7rem,13.5vw,12.5rem)] leading-[0.82] tracking-[-0.005em] text-ink">
           <span className="sr-only">Sidiq Olasode</span>
-          <span aria-hidden="true" data-hop className="block whitespace-nowrap">
-            {LINE_ONE.map((ch, i) => (
-              <span key={`a-${i}`} ref={setLetterRef(i)} className="inline-block">
-                {ch}
-              </span>
-            ))}
-          </span>
-          <span
-            aria-hidden="true"
-            data-hop
-            className="mt-1 inline-block whitespace-nowrap bg-flag-red px-3 pb-1 pt-0.5 text-cream md:px-5"
-          >
-            {LINE_TWO.map((ch, i) => (
-              <span key={`b-${i}`} ref={setLetterRef(LINE_ONE.length + i)} className="inline-block">
-                {ch}
-              </span>
-            ))}
+          <span aria-hidden="true" data-hop className="block">
+            <span className="block whitespace-nowrap">
+              {LINE_ONE.map((ch, i) => (
+                <span key={`a-${i}`} ref={setLetterRef(i)} className="inline-block">
+                  {ch}
+                </span>
+              ))}
+            </span>
+            <span className="mt-1 inline-block whitespace-nowrap bg-flag-red px-3 pb-1 pt-0.5 text-cream md:px-5">
+              {LINE_TWO.map((ch, i) => (
+                <span key={`b-${i}`} ref={setLetterRef(LINE_ONE.length + i)} className="inline-block">
+                  {ch}
+                </span>
+              ))}
+            </span>
           </span>
         </h1>
       </div>
