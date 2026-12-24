@@ -188,8 +188,8 @@ export function askArchive(input: string): string {
     return [
       "This edition is called “Americana Signal” — a space-age roadside poster for Sidiq's work.",
       "",
-      "• The hero Signal Core and all seven exhibit objects were modeled procedurally in Blender (Python, no downloads) and exported as tiny GLBs.",
-      "• Three.js renders them live: drag the hero to spin it, drag any exhibit to inspect it.",
+      "• Every project in Selected Work has its own 2D SVG exhibit — one looping illustration per project, drawn straight from the palette and animated with Framer Motion. No WebGL, no 3D runtime.",
+      "• A football runs the page: it hops letter by letter across each heading as you scroll, and the hero lets you kick it between the posts.",
       "• The palette is cream paper, ink, flag red, midnight navy and gold — with a serif/condensed/mono type clash (Instrument Serif × Anton × Space Mono).",
       "",
       "Ask “Tell me about Tungsten” or “What's the stack?” to dig into the actual work.",

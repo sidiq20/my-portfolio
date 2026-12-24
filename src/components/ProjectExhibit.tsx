@@ -334,7 +334,7 @@ function WhisperExam({ main, soft, reduce }: SceneProps) {
   );
 }
 
-function LasuthEmr({ main, soft, reduce }: SceneProps) {
+function LasuthEmr({ main, reduce }: SceneProps) {
   return (
     <>
       {/* pulse rings */}
