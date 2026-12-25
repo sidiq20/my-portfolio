@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: '/private/',
     },
-    sitemap: 'https://sidiqolasode.vercel.app/sitemap.xml',
+    sitemap: 'https://www.sidiqcodes.online/sitemap.xml',
   }
 }

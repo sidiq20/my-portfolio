@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sidiqolasode.vercel.app"),
+  metadataBase: new URL("https://www.sidiqcodes.online"),
   alternates: {
     canonical: "/",
   },
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://sidiqolasode.vercel.app",
+    url: "https://www.sidiqcodes.online",
     siteName: "Sidiq Olasode",
     title: "Sidiq Olasode — Full Stack Developer, AI & Web3",
     description:
@@ -118,7 +118,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Person",
               name: "Sidiq Olasode",
-              url: "https://sidiqolasode.vercel.app",
+              url: "https://www.sidiqcodes.online",
               jobTitle: "Full Stack Developer",
               sameAs: [
                 "https://github.com/sidiq20",
