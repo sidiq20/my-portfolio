@@ -83,7 +83,7 @@ function availabilityAnswer(): string {
 
 function projectsListAnswer(): string {
   return [
-    `Seven selected projects, 2023 → 2026:`,
+    `Six selected projects, 2023 → 2026:`,
     "",
     ...projects.map((p, i) => `${String(i + 1).padStart(2, "0")}. ${p.title} — ${p.category} (${p.year}). ${p.tagline}`),
     "",
@@ -164,7 +164,7 @@ export function askArchive(input: string): string {
     return [
       "Howdy — welcome to the archive. ★",
       "",
-      "I'm a small local guide to Sidiq's work. I can open any of the seven projects, list the stack, or tell you how to get in touch.",
+      "I'm a small local guide to Sidiq's work. I can open any of the six projects, list the stack, or tell you how to get in touch.",
       "",
       "Try: “Tell me about Trofida” · “What's your AI experience?” · “Are you open to work?”",
     ].join("\n");
@@ -223,7 +223,7 @@ export function askArchive(input: string): string {
         "",
         ...web3Projects.map((p) => `• ${p.title} (${p.year}) — ${p.description}\n  Stack: ${p.tech.join(", ")}`),
         "",
-        "Ask about Trofida or Zikr on Sol for the full breakdown.",
+        "Ask about Trofida for the full breakdown.",
       ].join("\n");
     }
   }
@@ -252,9 +252,9 @@ export function askArchive(input: string): string {
       "",
       "• Full-stack: Next.js + TypeScript interfaces on NestJS / FastAPI backends with PostgreSQL, Redis and GraphQL.",
       "• AI: TensorFlow-powered proctoring and encrypted exam workflows already in production shape (Whisper Exam).",
-      "• Web3: Rust / Anchor programs and a high-frequency Solana dApp (Trofida, Zikr on Sol).",
+      "• Web3: Rust / Anchor programs and a high-frequency Solana dApp (Trofida).",
       "",
-      "Seven selected products from 2023 to 2026 — education, housing, fashion, Web3 and AI. Ask about any of them by name.",
+      "Six selected products from 2023 to 2026 — education, housing, fashion, Web3 and AI. Ask about any of them by name.",
     ].join("\n");
   }
 
@@ -264,7 +264,7 @@ export function askArchive(input: string): string {
       "That detail isn't in the archive yet — I only answer from what's on file here.",
       "",
       `For anything personal or specific, email Sidiq directly: ${personal.email}.`,
-      "In the meantime I can walk you through seven shipped projects, the stack, or availability.",
+      "In the meantime I can walk you through six shipped projects, the stack, or availability.",
     ].join("\n");
   }
 
@@ -277,7 +277,7 @@ export function askArchive(input: string): string {
     "I don't have a confident answer for that in the archive — I'm a small local guide, not a general chatbot.",
     "",
     "Things I can open:",
-    "• Any project by name — Tungsten, Trofida, SevenEdge, Stay Eko, Zikr on Sol, Whisper Exam, Wazzzbagsss",
+    "• Any project by name — Wazzzbagsss, Tungsten, Trofida, SevenEdge, Stay Eko, Whisper Exam",
     "• The stack, the AI work, the Web3 work",
     "• Availability and contact details",
     "",

@@ -27,6 +27,23 @@ export const personal = {
 
 export const projects: Project[] = [
   {
+    slug: "wazzzbagsss",
+    title: "Wazzzbagsss",
+    category: "Wardrobe AI",
+    year: "2026",
+    tagline: "A hand-drawn wardrobe planner and outfit studio.",
+    description:
+      "WARDROBE AI is a hand-drawn fashion sketchbook wardrobe planner: organise your closet, generate rule-based outfits, chat with a mock stylist, track laundry and plan daily outfit drops.",
+    highlights: [
+      "Digital closet with search, filters and laundry tracking",
+      "Rule-based outfit generation from your own clothes",
+      "Mock stylist chat and daily outfit drops",
+    ],
+    tech: ["TypeScript", "Next.js", "Tailwind CSS", "Vercel"],
+    github: "",
+    accent: "gold",
+  },
+  {
     slug: "tungsten",
     title: "Tungsten",
     category: "E-learning platform",
@@ -95,23 +112,6 @@ export const projects: Project[] = [
     accent: "red",
   },
   {
-    slug: "zikr-on-sol",
-    title: "Zikr on Sol",
-    category: "Web3 & Blockchain",
-    year: "2024",
-    tagline: "A high-frequency dApp on Solana.",
-    description:
-      "High-frequency decentralized application built on the Solana blockchain, featuring optimized smart contract interactions.",
-    highlights: [
-      "High-frequency dApp running on Solana",
-      "Optimized smart-contract interactions",
-      "Rust / Anchor on-chain, TypeScript end to end",
-    ],
-    tech: ["TypeScript", "Solana / Rust", "Anchor"],
-    github: "",
-    accent: "gold",
-  },
-  {
     slug: "whisper-exam",
     title: "Whisper Exam",
     category: "Education Technology",
@@ -127,23 +127,6 @@ export const projects: Project[] = [
     tech: ["Python", "Flask", "TypeScript", "TensorFlow", "Next.js"],
     github: "",
     accent: "steel",
-  },
-  {
-    slug: "wazzzbagsss",
-    title: "Wazzzbagsss",
-    category: "Wardrobe AI",
-    year: "2026",
-    tagline: "A hand-drawn wardrobe planner and outfit studio.",
-    description:
-      "WARDROBE AI is a hand-drawn fashion sketchbook wardrobe planner: organise your closet, generate rule-based outfits, chat with a mock stylist, track laundry and plan daily outfit drops.",
-    highlights: [
-      "Digital closet with search, filters and laundry tracking",
-      "Rule-based outfit generation from your own clothes",
-      "Mock stylist chat and daily outfit drops",
-    ],
-    tech: ["TypeScript", "Next.js", "Tailwind CSS", "Vercel"],
-    github: "",
-    accent: "gold",
   },
 ];
 
@@ -204,7 +187,7 @@ export const chapters = [
 ];
 
 export const stats = [
-  { value: "07", label: "Selected projects" },
+  { value: "06", label: "Selected projects" },
   { value: "03", label: "Disciplines" },
   { value: "26", label: "Tools in the stack" },
 ];

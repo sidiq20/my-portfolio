@@ -216,57 +216,6 @@ function StayEko({ main, soft, reduce }: SceneProps) {
   );
 }
 
-function ZikrOnSol({ main, soft, reduce }: SceneProps) {
-  return (
-    <>
-      {/* tilted orbits with travelling dots */}
-      {[
-        { rotate: -24, rx: 150, ry: 62, dur: 5 },
-        { rotate: 22, rx: 132, ry: 52, dur: 6.4 },
-        { rotate: 70, rx: 112, ry: 44, dur: 7.8 },
-      ].map((o, i) => (
-        <g key={i} transform={`rotate(${o.rotate} 200 190)`}>
-          <ellipse cx="200" cy="190" rx={o.rx} ry={o.ry} fill="none" stroke={CREAM} strokeOpacity="0.24" strokeWidth="1.6" strokeDasharray="4 6" />
-          <motion.g
-            animate={reduce ? undefined : { rotate: 360 }}
-            transition={{ duration: o.dur, repeat: Infinity, ease: "linear" }}
-            style={{ originX: "200px", originY: "190px" }}
-          >
-            <circle cx={200 + o.rx} cy="190" r={i === 0 ? 7 : 5} fill={i === 0 ? main : CREAM} />
-          </motion.g>
-        </g>
-      ))}
-
-      {/* centre diamond */}
-      <motion.g
-        animate={reduce ? undefined : { scale: [1, 1.08, 1] }}
-        transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-        style={{ originX: "200px", originY: "190px" }}
-      >
-        <circle cx="200" cy="190" r="54" fill={soft} stroke={CREAM} strokeWidth="2" />
-        {/* solana-style bars */}
-        <path d="M 174 174 h 48 l -10 10 h -48 z" fill={main} />
-        <path d="M 178 186 h 48 l -10 10 h -48 z" fill={CREAM} />
-        <path d="M 174 198 h 48 l -10 10 h -48 z" fill={main} />
-      </motion.g>
-
-      {/* fast transaction ticks */}
-      {[0, 1, 2].map((i) => (
-        <motion.rect
-          key={i}
-          x={70 + i * 34}
-          y="340"
-          width="22"
-          height="6"
-          fill={i === 1 ? main : CREAM}
-          animate={reduce ? undefined : { opacity: [0.15, 1, 0.15] }}
-          transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.18, ease: "easeInOut" }}
-        />
-      ))}
-    </>
-  );
-}
-
 function WhisperExam({ main, soft, reduce }: SceneProps) {
   return (
     <>
@@ -400,7 +349,6 @@ const SCENES: Record<string, (props: SceneProps) => React.ReactElement> = {
   trofida: Trofida,
   sevenedge: SevenEdge,
   "stay-eko": StayEko,
-  "zikr-on-sol": ZikrOnSol,
   "whisper-exam": WhisperExam,
   "wazzzbagsss": Wazzzbagsss,
 };
