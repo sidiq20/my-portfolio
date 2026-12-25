@@ -129,21 +129,21 @@ export const projects: Project[] = [
     accent: "steel",
   },
   {
-    slug: "lasuth-emr",
-    title: "LASUTH EMR",
-    category: "Healthcare Tech",
-    year: "2023",
-    tagline: "Encrypted patient records for hospital teams.",
+    slug: "wazzzbagsss",
+    title: "Wazzzbagsss",
+    category: "Wardrobe AI",
+    year: "2026",
+    tagline: "A hand-drawn wardrobe planner and outfit studio.",
     description:
-      "A secure, encrypted dashboard for managing patient information and streamlining clinical workflows in hospital environments.",
+      "WARDROBE AI is a hand-drawn fashion sketchbook wardrobe planner: organise your closet, generate rule-based outfits, chat with a mock stylist, track laundry and plan daily outfit drops.",
     highlights: [
-      "Encrypted patient-record dashboard",
-      "Streamlined clinical workflows for hospital teams",
-      "Next.js front end backed by Firebase",
+      "Digital closet with search, filters and laundry tracking",
+      "Rule-based outfit generation from your own clothes",
+      "Mock stylist chat and daily outfit drops",
     ],
-    tech: ["Next.js", "Firebase", "Encryption"],
+    tech: ["TypeScript", "Next.js", "Tailwind CSS", "Vercel"],
     github: "",
-    accent: "red",
+    accent: "gold",
   },
 ];
 

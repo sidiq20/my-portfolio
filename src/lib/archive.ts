@@ -254,7 +254,7 @@ export function askArchive(input: string): string {
       "• AI: TensorFlow-powered proctoring and encrypted exam workflows already in production shape (Whisper Exam).",
       "• Web3: Rust / Anchor programs and a high-frequency Solana dApp (Trofida, Zikr on Sol).",
       "",
-      "Seven selected products from 2023 to 2026 — education, housing, healthcare, Web3 and AI. Ask about any of them by name.",
+      "Seven selected products from 2023 to 2026 — education, housing, fashion, Web3 and AI. Ask about any of them by name.",
     ].join("\n");
   }
 
@@ -277,7 +277,7 @@ export function askArchive(input: string): string {
     "I don't have a confident answer for that in the archive — I'm a small local guide, not a general chatbot.",
     "",
     "Things I can open:",
-    "• Any project by name — Tungsten, Trofida, SevenEdge, Stay Eko, Zikr on Sol, Whisper Exam, LASUTH EMR",
+    "• Any project by name — Tungsten, Trofida, SevenEdge, Stay Eko, Zikr on Sol, Whisper Exam, Wazzzbagsss",
     "• The stack, the AI work, the Web3 work",
     "• Availability and contact details",
     "",

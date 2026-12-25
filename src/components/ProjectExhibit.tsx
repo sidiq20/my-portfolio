@@ -334,49 +334,60 @@ function WhisperExam({ main, soft, reduce }: SceneProps) {
   );
 }
 
-function LasuthEmr({ main, reduce }: SceneProps) {
+function Wazzzbagsss({ main, soft, reduce }: SceneProps) {
   return (
     <>
-      {/* pulse rings */}
-      {[0, 1].map((i) => (
-        <motion.circle
-          key={i}
-          cx="200"
-          cy="190"
-          r="76"
-          fill="none"
-          stroke={main}
-          strokeWidth="2"
-          initial={{ scale: 0.6, opacity: 0.6 }}
-          animate={reduce ? undefined : { scale: [0.6, 1.8], opacity: [0.6, 0] }}
-          transition={{ duration: 2.8, repeat: Infinity, delay: i * 1.4, ease: "easeOut" }}
-          style={{ originX: "200px", originY: "190px" }}
-        />
-      ))}
-
-      {/* medical cross */}
-      <motion.g
-        animate={reduce ? undefined : { scale: [1, 1.06, 1] }}
-        transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-        style={{ originX: "200px", originY: "190px" }}
-      >
-        <rect x="180" y="142" width="40" height="96" rx="5" fill={main} />
-        <rect x="152" y="170" width="96" height="40" rx="5" fill={main} />
-        <rect x="180" y="142" width="40" height="96" rx="5" fill="none" stroke={CREAM} strokeWidth="2" />
-        <rect x="152" y="170" width="96" height="40" rx="5" fill="none" stroke={CREAM} strokeWidth="2" />
-      </motion.g>
-
-      {/* heartbeat trace */}
-      <motion.path
-        d="M 56 316 H 128 l 16 -34 l 22 68 l 22 -84 l 18 50 h 30 l 14 -22 h 92"
-        fill="none"
+      {/* sketchbook page */}
+      <motion.rect
+        x="60"
+        y="70"
+        width="280"
+        height="260"
+        rx="6"
+        fill={soft}
         stroke={CREAM}
-        strokeWidth="3.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        initial={{ pathLength: reduce ? 1 : 0 }}
-        animate={reduce ? undefined : { pathLength: [0, 1] }}
-        transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut", repeatDelay: 0.5 }}
+        strokeWidth="2.5"
+        animate={reduce ? undefined : { rotate: [-1, 1, -1] }}
+        transition={{ duration: 4.6, repeat: Infinity, ease: "easeInOut" }}
+        style={{ originX: "200px", originY: "200px" }}
+      />
+
+      {/* hanger rail */}
+      <line x1="90" y1="110" x2="310" y2="110" stroke={CREAM} strokeWidth="2.5" strokeLinecap="round" />
+
+      {/* hanging garments */}
+      {[0, 1, 2, 3].map((i) => {
+        const x = 110 + i * 58;
+        const hue = i % 2 === 0 ? main : CREAM;
+        return (
+          <motion.g
+            key={i}
+            animate={reduce ? undefined : { y: [0, -6, 0] }}
+            transition={{ duration: 2.4 + i * 0.3, repeat: Infinity, ease: "easeInOut", delay: i * 0.2 }}
+          >
+            <path d={`M ${x} 110 l 12 18 h -24 z`} fill={CREAM} opacity="0.85" />
+            <motion.path
+              d={`M ${x - 16} 128 L ${x} 120 L ${x + 16} 128 L ${x + 14} 196 L ${x - 14} 196 Z`}
+              fill={hue}
+              stroke={CREAM}
+              strokeWidth="2"
+              initial={{ opacity: 0.7 }}
+              animate={reduce ? undefined : { opacity: [0.55, 0.95, 0.55] }}
+              transition={{ duration: 2.6, repeat: Infinity, delay: i * 0.25, ease: "easeInOut" }}
+            />
+          </motion.g>
+        );
+      })}
+
+      {/* outfit sparkle */}
+      <motion.circle
+        cx="200"
+        cy="285"
+        r="6"
+        fill={main}
+        animate={reduce ? undefined : { scale: [1, 1.8, 1], opacity: [0.6, 1, 0.6] }}
+        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        style={{ originX: "200px", originY: "285px" }}
       />
     </>
   );
@@ -391,7 +402,7 @@ const SCENES: Record<string, (props: SceneProps) => React.ReactElement> = {
   "stay-eko": StayEko,
   "zikr-on-sol": ZikrOnSol,
   "whisper-exam": WhisperExam,
-  "lasuth-emr": LasuthEmr,
+  "wazzzbagsss": Wazzzbagsss,
 };
 
 /**
