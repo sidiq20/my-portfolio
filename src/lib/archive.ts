@@ -186,7 +186,7 @@ export function askArchive(input: string): string {
   // the site itself (meta)
   if (/\b(site|website|portfolio|theme|design|3d|blender|three|animation|interactive|built this|this site|this page|redesign)\b/.test(lower) && !/\b(projects?|work)\b/.test(lower)) {
     return [
-      "This edition is a space-age roadside poster for Sidiq's work.",
+      "This portfolio is an interactive showcase of Sidiq's work.",
       "",
       "• Every project in Selected Work has its own 2D SVG exhibit — one looping illustration per project, drawn straight from the palette and animated with Framer Motion. No WebGL, no 3D runtime.",
       "• A football runs the page: it hops letter by letter across each heading as you scroll, and the hero lets you kick it between the posts.",
@@ -201,7 +201,7 @@ export function askArchive(input: string): string {
     const aiProjects = projects.filter((p) => /tensorflow|flask|python/i.test(p.tech.join(" ")));
     if (aiProjects.length) {
       return [
-        "AI is the second discipline in the signal — practical intelligence inside products, not demos.",
+        "AI is a core focus — practical intelligence inside products, not demos.",
         "",
         ...aiProjects.map(
           (p) => `• ${p.title} (${p.year}) — ${p.description}\n  Stack: ${p.tech.join(", ")}`
