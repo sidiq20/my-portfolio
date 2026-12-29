@@ -184,9 +184,9 @@ export function askArchive(input: string): string {
   }
 
   // the site itself (meta)
-  if (/\b(site|website|portfolio|theme|design|american|americana|3d|blender|three|animation|interactive|built this|this site|this page|redesign)\b/.test(lower) && !/\b(projects?|work)\b/.test(lower)) {
+  if (/\b(site|website|portfolio|theme|design|3d|blender|three|animation|interactive|built this|this site|this page|redesign)\b/.test(lower) && !/\b(projects?|work)\b/.test(lower)) {
     return [
-      "This edition is called “Americana Signal” — a space-age roadside poster for Sidiq's work.",
+      "This edition is a space-age roadside poster for Sidiq's work.",
       "",
       "• Every project in Selected Work has its own 2D SVG exhibit — one looping illustration per project, drawn straight from the palette and animated with Framer Motion. No WebGL, no 3D runtime.",
       "• A football runs the page: it hops letter by letter across each heading as you scroll, and the hero lets you kick it between the posts.",

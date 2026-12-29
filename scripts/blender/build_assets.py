@@ -1,5 +1,5 @@
 """
-AMERICANA SIGNAL — procedural Blender asset pipeline.
+Space-Age Roadside Poster — procedural Blender asset pipeline.
 
 Usage (headless, reproducible):
   blender --background --factory-startup --python scripts/blender/build_assets.py
