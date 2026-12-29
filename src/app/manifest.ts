@@ -2,7 +2,7 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Sidiq Olasode — Americana Signal Portfolio",
+    name: "Sidiq Olasode — Portfolio",
     short_name: "Sidiq",
     description:
       "Full Stack Developer, AI Enthusiast & Web3 Developer — an interactive portfolio you can spin, explore and question.",

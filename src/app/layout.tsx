@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     template: "%s | Sidiq Olasode",
   },
   description:
-    "The Americana Signal edition of Sidiq Olasode's portfolio — an interactive trip through full-stack engineering, AI and Web3. Kick off. Spin the work. Ask the archive.",
+    "Sidiq Olasode's portfolio — an interactive trip through full-stack engineering, AI and Web3. Kick off. Spin the work. Ask the archive.",
   keywords: [
     "Sidiq Olasode",
     "Olasode Sidiq",
@@ -70,13 +70,13 @@ export const metadata: Metadata = {
     siteName: "Sidiq Olasode",
     title: "Sidiq Olasode — Full Stack Developer, AI & Web3",
     description:
-      "An interactive Americana Signal portfolio: full-stack, AI and Web3 work you can spin, explore and question.",
+      "An interactive portfolio: full-stack, AI and Web3 work you can spin, explore and question.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Sidiq Olasode — Full Stack Developer, AI & Web3",
     description:
-      "An interactive Americana Signal portfolio: work you can spin, explore and question.",
+      "An interactive portfolio: work you can spin, explore and question.",
     creator: "@tobiscrazy",
   },
   icons: {
