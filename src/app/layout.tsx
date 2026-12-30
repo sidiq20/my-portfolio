@@ -36,9 +36,12 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.sidiqcodes.online"),
   alternates: {
     canonical: "/",
+    types: {
+      "text/plain": "/llms.txt",
+    },
   },
   title: {
-    default: "Sidiq Olasode — Full Stack Developer, AI & Web3",
+    default: "Sidiq Olasode (Olasode Sidiq) — Full Stack Developer, AI & Web3",
     template: "%s | Sidiq Olasode",
   },
   description:
@@ -114,18 +117,46 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Person",
-              name: "Sidiq Olasode",
-              url: "https://www.sidiqcodes.online",
-              jobTitle: "Full Stack Developer",
-              sameAs: [
-                "https://github.com/sidiq20",
-                "https://x.com/tobiscrazy",
-                "https://www.linkedin.com/in/olasode-sidiq-290a382a6/",
-              ],
-            }),
+            __html: JSON.stringify([
+              {
+                "@context": "https://schema.org",
+                "@type": "Person",
+                "@id": "https://www.sidiqcodes.online/#person",
+                name: "Sidiq Olasode",
+                alternateName: ["Olasode Sidiq", "sidiq20", "sidiqcodes"],
+                url: "https://www.sidiqcodes.online",
+                description:
+                  "Sidiq Olasode is a Full Stack Developer, AI enthusiast and Web3 developer building web, AI and Solana products.",
+                jobTitle: ["Full Stack Developer", "AI Developer", "Web3 Developer"],
+                image: "https://www.sidiqcodes.online/apple-touch-icon.png",
+                email: "mailto:sidiqolasode@gmail.com",
+                knowsAbout: [
+                  "Full Stack Development",
+                  "React",
+                  "Next.js",
+                  "TypeScript",
+                  "AI and Machine Learning",
+                  "Web3",
+                  "Solana",
+                  "Rust",
+                ],
+                sameAs: [
+                  "https://github.com/sidiq20",
+                  "https://x.com/tobiscrazy",
+                  "https://www.linkedin.com/in/olasode-sidiq-290a382a6/",
+                ],
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "@id": "https://www.sidiqcodes.online/#website",
+                name: "Sidiq Olasode — Portfolio",
+                alternateName: ["sidiqcodes", "Sidiq Olasode"],
+                url: "https://www.sidiqcodes.online",
+                inLanguage: "en",
+                author: { "@id": "https://www.sidiqcodes.online/#person" },
+              },
+            ]),
           }}
         />
         <a

@@ -147,6 +147,13 @@ export function Contact() {
             <div className="flex items-center gap-6 font-mono text-[9px] uppercase tracking-[0.2em] text-ink/45">
               <span>© {year}</span>
               <a
+                href="/about"
+                className="font-bold text-ink transition-colors hover:text-flag-red"
+                data-cursor="hover"
+              >
+                About (text)
+              </a>
+              <a
                 href="#hero"
                 className="inline-flex items-center gap-1.5 font-bold text-ink transition-colors hover:text-flag-red"
                 data-cursor="hover"
